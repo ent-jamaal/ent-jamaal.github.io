@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal portfolio website of Jamaal Njikam, Finance undergraduate at the University of Massachusetts Lowell.">
+  <title>Jamaal Njikam | Finance Student</title>
+  <style>
+    /* ==========================================================================
+       Design Tokens & Base Reset
+       ========================================================================== */
+    :root {
+      --bg-page: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-badge: #f1f5f9;
+      --text-primary: #222222;
+      --text-secondary: #555555;
+      --text-navy: #1b365d;
+      --text-navy-hover: #102442;
+      --border-hairline: #e5e7eb;
+      --border-strong: #cbd5e1;
+      --focus-ring: #1b365d;
+      --container-max: 820px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 4.5rem;
+      font-size: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ==========================================================================
+       Accessibility: Skip Link & Focus Indicators
+       ========================================================================== */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      background-color: var(--text-navy);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      z-index: 1000;
+      transition: top 0.15s ease;
+    }
+
+    .skip-link:focus {
+      top: 0.75rem;
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    /* ==========================================================================
+       Top Navigation Bar
+       ========================================================================== */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .nav-inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+
+    .nav-brand {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-navy);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-brand:hover {
+      color: var(--text-navy-hover);
+    }
+
+    .nav-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 1.15rem;
+    }
+
+    .nav-links a {
+      display: inline-block;
+      padding: 0.3rem 0.15rem;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--text-navy);
+      border-bottom-color: var(--text-navy);
+    }
+
+    /* ==========================================================================
+       Layout Container
+       ========================================================================== */
+    .container {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ==========================================================================
+       Header / Hero Profile Section
+       ========================================================================== */
+    .hero {
+      padding: 3.25rem 0 2.5rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-inner {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    /* Portrait Frame & Graceful Preview Fallback */
+    .photo-frame {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      min-width: 128px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      position: relative;
+      z-index: 2;
+    }
+
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
+      color: var(--text-navy);
+      padding: 0.5rem;
+      user-select: none;
+    }
+
+    .photo-fallback-initials {
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      color: var(--text-navy);
+    }
+
+    .photo-fallback-hint {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+      line-height: 1.2;
+    }
+
+    .hero-text h1 {
+      margin: 0 0 0.35rem;
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--text-navy);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 0.4rem;
+      font-size: 1.08rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .hero-meta {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Main Sections & Typography
+       ========================================================================== */
+    main {
+      padding-bottom: 3rem;
+    }
+
+    .section {
+      padding: 2.35rem 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-title {
+      margin: 0 0 1.25rem;
+      font-size: 1.35rem;
+      font-weight: 650;
+      color: var(--text-navy);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .subsection-label {
+      margin: 1.75rem 0 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .subsection-label:first-of-type {
+      margin-top: 0.25rem;
+    }
+
+    p {
+      margin: 0 0 1rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ==========================================================================
+       Experience, Projects & Education Entries
+       ========================================================================== */
+    .entry {
+      margin-bottom: 1.65rem;
+    }
+
+    .entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .entry-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.25rem 1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .entry-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .entry-date {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .entry-subtitle {
+      margin: 0 0 0.55rem;
+      font-size: 0.96rem;
+      color: var(--text-navy);
+      font-weight: 500;
+    }
+
+    .badge-simulation {
+      display: inline-block;
+      margin-left: 0.5rem;
+      padding: 0.12rem 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-navy);
+      background-color: var(--bg-badge);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+
+    .entry-list {
+      margin: 0.45rem 0 0;
+      padding-left: 1.25rem;
+      color: var(--text-primary);
+    }
+
+    .entry-list li {
+      margin-bottom: 0.4rem;
+      font-size: 0.97rem;
+    }
+
+    .entry-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .coursework-line {
+      margin-top: 0.45rem;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .coursework-line strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       Skills & Certification Grid
+       ========================================================================== */
+    .skills-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .skills-list li {
+      padding: 0.42rem 0.85rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       Interests Section
+       ========================================================================== */
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .interest-item {
+      padding: 1.1rem 1.25rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+    }
+
+    .interest-item h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-navy);
+    }
+
+    .interest-item p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       Contact Section
+       ========================================================================== */
+    .contact-email {
+      display: inline-block;
+      margin-top: 0.25rem;
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: var(--text-navy);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .contact-email:hover {
+      color: var(--text-navy-hover);
+    }
+
+    /* ==========================================================================
+       Footer
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 1.75rem 0 2.5rem;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    /* ==========================================================================
+       Responsive Adjustments
+       ========================================================================== */
+    @media (max-width: 640px) {
+      html {
+        scroll-padding-top: 6.5rem;
+      }
+
+      .nav-inner {
+        padding: 0.75rem 1.15rem;
+        gap: 0.5rem 1rem;
+      }
+
+      .nav-links {
+        gap: 0.25rem 0.85rem;
+      }
+
+      .nav-links a {
+        font-size: 0.88rem;
+        padding: 0.35rem 0.1rem;
+      }
+
+      .container {
+        padding: 0 1.15rem;
+      }
+
+      .hero {
+        padding: 2.25rem 0 2rem;
+      }
+
+      .hero-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+      }
+
+      .photo-frame {
+        width: 112px;
+        height: 112px;
+        min-width: 112px;
+      }
+
+      .hero-text h1 {
+        font-size: 1.75rem;
+      }
+
+      .entry-header {
+        flex-direction: column;
+        gap: 0.15rem;
+      }
+
+      .badge-simulation {
+        margin-left: 0;
+        margin-top: 0.35rem;
+        display: inline-block;
+      }
+
+      .interests-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip navigation for keyboard and screen reader accessibility -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Top Navigation -->
+  <nav class="site-nav" aria-label="Primary Navigation">
+    <div class="nav-inner">
+      <a href="#top" class="nav-brand">Jamaal Njikam</a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#interests">Interests</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Header / Profile Hero -->
+  <header id="top" class="hero">
+    <div class="container hero-inner">
+      <div class="photo-frame">
+        <!-- Real photo rendered when photo.jpg is placed in the same directory; fallback shown in preview -->
+        <img
+          src="photo.jpg"
+          alt="Portrait of Jamaal Njikam"
+          onerror="this.style.display='none';"
+        >
+        <div class="photo-fallback" aria-hidden="true">
+          <span class="photo-fallback-initials">JN</span>
+          <span class="photo-fallback-hint">photo.jpg</span>
+        </div>
+      </div>
+
+      <div class="hero-text">
+        <h1>Jamaal Njikam</h1>
+        <p class="hero-subtitle">Bachelor of Science in Finance Candidate &middot; University of Massachusetts Lowell</p>
+        <p class="hero-meta">Lowell, MA &middot; Expected May 2028</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="container">
+    <!-- About Section -->
+    <section id="about" class="section" aria-labelledby="about-heading">
+      <h2 id="about-heading" class="section-title">About</h2>
+      <p>
+        I am a Finance undergraduate at the University of Massachusetts Lowell (expected May 2028) with hands-on experience in customer-focused healthcare and retail environments, family business operations, and academic portfolio analysis. Through my coursework and work as a Pharmacy Technician at CVS Pharmacy and Business Support at Compassionate Home Healthcare, I have developed strong analytical, communication, and problem-solving skills.
+      </p>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="section" aria-labelledby="experience-heading">
+      <h2 id="experience-heading" class="section-title">Experience</h2>
+
+      <h3 class="subsection-label">Professional Experience</h3>
+
+      <article class="entry">
+        <div class="entry-header">
+          <h4 class="entry-title">CVS Pharmacy</h4>
+          <span class="entry-date">March 2025 &ndash; Present</span>
+        </div>
+        <p class="entry-subtitle">Pharmacy Technician</p>
+        <ul class="entry-list">
+          <li>Help customers navigate prescription pickup, insurance issues, and account concerns through patient, professional communication.</li>
+          <li>Investigate customer issues, listen carefully to concerns, and clearly explain solutions; received positive feedback for helpful and attentive service.</li>
+          <li>Process prescriptions and use pharmacy systems accurately while managing competing requests in a fast-paced environment.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-header">
+          <h4 class="entry-title">Foot Locker / Kids Foot Locker</h4>
+          <span class="entry-date">2023 &ndash; 2025</span>
+        </div>
+        <p class="entry-subtitle">Sales Associate</p>
+        <ul class="entry-list">
+          <li>Built customer relationships by identifying individual needs and providing personalized product recommendations.</li>
+          <li>Handled transactions and addressed questions and concerns while serving a diverse customer base in a busy retail environment.</li>
+        </ul>
+      </article>
+
+      <h3 class="subsection-label">Business Experience</h3>
+
+      <article class="entry">
+        <div class="entry-header">
+          <h4 class="entry-title">Compassionate Home Healthcare</h4>
+          <span class="entry-date">2024 &ndash; Present</span>
+        </div>
+        <p class="entry-subtitle">Business Support</p>
+        <ul class="entry-list">
+          <li>Supported promotional and business development activities for a family-owned home healthcare business.</li>
+          <li>Helped create and distribute promotional materials and represented the business at a college event, engaging students and community members to build awareness and connections.</li>
+        </ul>
+      </article>
+
+      <h3 class="subsection-label">Leadership</h3>
+
+      <article class="entry">
+        <div class="entry-header">
+          <h4 class="entry-title">Varsity Basketball</h4>
+          <span class="entry-date">2021 &ndash; 2024</span>
+        </div>
+        <p class="entry-subtitle">Team Captain</p>
+        <ul class="entry-list">
+          <li>Led teammates and encouraged accountability on and off the court; led the team in scoring during the final two years.</li>
+          <li>Earned MVP and Most Improved Player awards and two Second Team All-Conference selections.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="section" aria-labelledby="projects-heading">
+      <h2 id="projects-heading" class="section-title">Projects</h2>
+
+      <article class="entry">
+        <div class="entry-header">
+          <h3 class="entry-title">
+            Investment Portfolio Simulation
+            <span class="badge-simulation">Academic Simulation</span>
+          </h3>
+          <span class="entry-date">Academic Project</span>
+        </div>
+        <p class="entry-subtitle">Interactive Brokers (Simulated Portfolio Environment)</p>
+        <ul class="entry-list">
+          <li>Constructed and managed a diversified simulated portfolio of individual equities, a REIT, and a bond ETF during a semester-long investment course.</li>
+          <li>Maintained a spreadsheet to track holdings, portfolio values, returns, and investment performance.</li>
+          <li>Calculated portfolio risk metrics, including standard deviation, to assess volatility and inform investment decisions using diversification and risk management principles.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="section" aria-labelledby="skills-heading">
+      <h2 id="skills-heading" class="section-title">Skills &amp; Certification</h2>
+      <ul class="skills-list">
+        <li>Investment and portfolio analysis</li>
+        <li>Spreadsheet analysis</li>
+        <li>Microsoft Office</li>
+        <li>Customer service</li>
+        <li>Professional communication</li>
+        <li>HHA certification</li>
+      </ul>
+    </section>
+
+    <!-- Education Section -->
+    <section id="education" class="section" aria-labelledby="education-heading">
+      <h2 id="education-heading" class="section-title">Education</h2>
+
+      <article class="entry">
+        <div class="entry-header">
+          <h3 class="entry-title">University of Massachusetts Lowell</h3>
+          <span class="entry-date">Expected May 2028</span>
+        </div>
+        <p class="entry-subtitle">Bachelor of Science in Finance &middot; Lowell, MA</p>
+        <p class="coursework-line">
+          <strong>Relevant Coursework:</strong> Financial Management, Personal Finance, Investment &amp; Portfolio Analysis, Professional Communications, Microeconomics, Macroeconomics
+        </p>
+      </article>
+
+      <article class="entry">
+        <div class="entry-header">
+          <h3 class="entry-title">Middlesex Community College</h3>
+          <span class="entry-date">Bedford, MA</span>
+        </div>
+        <p class="entry-subtitle">GPA: 3.53 / 4.00</p>
+      </article>
+    </section>
+
+    <!-- Interests Section -->
+    <section id="interests" class="section" aria-labelledby="interests-heading">
+      <h2 id="interests-heading" class="section-title">Interests</h2>
+      <div class="interests-grid">
+        <div class="interest-item">
+          <h3>Basketball</h3>
+          <p>Former Varsity Basketball Team Captain with an enduring interest in team competition, leadership, and discipline on and off the court.</p>
+        </div>
+        <div class="interest-item">
+          <h3>Investing</h3>
+          <p>Focused interest in equity markets, portfolio diversification, and risk-return evaluation developed through finance coursework and simulated portfolio management.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section" aria-labelledby="contact-heading">
+      <h2 id="contact-heading" class="section-title">Contact</h2>
+      <p>For academic, finance, or professional inquiries, feel free to reach out by email:</p>
+      <a href="mailto:jamaalnjikam78@gmail.com" class="contact-email">jamaalnjikam78@gmail.com</a>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; Jamaal Njikam</span>
+    </div>
+  </footer>
+</body>
+</html>
